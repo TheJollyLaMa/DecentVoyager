@@ -1,5 +1,24 @@
 # Victory stamps and payroll reuse decision
 
+## DBusk radio continuity update
+
+Receiving need: complete song beginnings/tails and the producer's gong gaps in
+the cockpit widget, without changing opt-in playback or the game. Reuse the
+unchanged DBuskRadio module closure at
+`f6e024e0224b0e0abfde3aad97ec9bd6adfc931f`, including
+`widget/radio-widget.js` and `js/radio-broadcast.mjs`, and rebuild
+`src/build/radio.js`. The product adapts DecentBusking's main-radio timing at
+`ec323e693b03f418b35463ec90252862cf55c29a`; its Apache-2 notices remain vendored.
+HLS is the producer-selected continuous broadcast, not individually polled
+files. No automatic playback, wallet requests, live-room seats or game changes.
+The extra header copies inspected in unfinished Market/Agency/Party worktrees
+were not deployed and were left untouched. This is a scoped host inventory,
+not an automatic or whole-library synchronization claim.
+Receiving validation: 10 affected shell tests pass; the existing Chromium
+startup check passes normal mount, radio/core/loader failures and no wallet
+request or autoplay. The radio bundle was regenerated with the existing
+`npm run build:shell` tool.
+
 ## IPFS shell failure isolation
 
 Need: an optional radio failure must not block wallet/header initialization and
