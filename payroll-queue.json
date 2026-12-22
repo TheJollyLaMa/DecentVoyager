@@ -66,6 +66,39 @@
       "digest": "0xd0d5fc54d738525348936c49780695c34175a77886049cc95aa5fa06929eb5bf",
       "queuedAt": "2026-11-08T10:40:56.389Z",
       "status": "pending"
+    },
+    {
+      "kind": "supporter-prize",
+      "runId": "8d260579-mxykziwg",
+      "runHash": "0x267caf22292c81f3e52febca21774d6ca46b61d5f8cc49991d353ea4965a1d8b",
+      "player": "0x807061DF657A7697c04045dA7d16D941861cAABc",
+      "tier": 1,
+      "protocol": "reward-bundle/1",
+      "project": "DecentPilgrimages",
+      "tokenId": "78",
+      "label": "DecentPilgrimages v0.1.1 #78",
+      "metadataURI": "ipfs://QmNe9SYSyrZYV66X29Wp4hBLbCDpQDjnJsAJLDdAytALEN",
+      "awardKind": "guarded-pickup",
+      "receiptRecordId": "capture:8d260579-mxykziwg:tier1:78",
+      "captureIdentity": "663b2586-5dc7-4a2a-845d-4878eb8ea431:8d260579-mxykziwg:tier1:78",
+      "voucher": {
+        "gameId": "0x9bd3cd8b09e18e8dfe9804105946a3ee573fd786b3d4de6e665a3a38ac1dd185",
+        "player": "0x807061DF657A7697c04045dA7d16D941861cAABc",
+        "nftContract": "0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B",
+        "tokenId": "78",
+        "nftAmount": "1",
+        "paymentToken": "0x0000000000000000000000000000000000000000",
+        "tokenAmount": "0",
+        "nativeAmount": "0",
+        "awardId": "0x9cb58b6867bf329a82f37d6d91d8310255c4c65079e47320dcf2db600b1d36c3",
+        "claimId": "0x0b8fba1afd5d61e1789ab8c4eb0465ecadf4a231f93afeb38cc3cd1c371465bc",
+        "recordId": "0x773e819797324d9c98f1b1a0914124cd8e909bfcdffe556939ae8f84cc8bb81b",
+        "deadline": "1800529062"
+      },
+      "signature": "0x129da0eb3736c3ad99483f3ab46af95d8bf8c7e121a138e752837f49ba98fc7c5f8c6dff2cf6c4153dffb24203294c120f43552c4a31531e946860639cb8b2741c",
+      "digest": "0x5c41d15ecd5703458812ed3fb975208d918449abfcb83a7cc718935f725ba619",
+      "queuedAt": "2026-12-22T10:57:43.051Z",
+      "status": "pending"
     }
   ],
   "settled": []
