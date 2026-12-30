@@ -23,6 +23,11 @@ different affordable token IDs, first encounter level 9/10 and late level 17/18/
 New plans use version 2; already-issued version-1 plans retain level 4/5/6 for exact replay.
 The per-wallet shuffled bag avoids the previous issued pair; recent actual
 offers from browser storage also constrain choice across server restarts.
+Before choosing, the referee reads Base (up to 4 seconds, one retry) and skips
+tokens this wallet has already claimed or that custody can no longer pay, so a
+returning pilot is not sent after a token Base would refuse. If every token in a
+slot is skipped, that slot uses its full pool; if Base cannot be read, the ticket
+is still issued without the filter.
 All six ordinary editions have recorded 10-USDC listings and funded custody.
 Busking remains Perfect Ace only, and BigNuten remains Perfect Pilot only.
 Selection never grants stock or bypasses claim history: capture verification still

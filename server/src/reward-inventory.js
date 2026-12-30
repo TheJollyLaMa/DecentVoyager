@@ -31,6 +31,20 @@ function createRewardInventory({ rpcUrl, chainId, nftAddress, prizesAddress, leg
         nativeBalance: String(await provider.getBalance(prizesAddress, blockTag)),
         ...(bonus ? { paymentToken: bonus.token, tokenBalance } : {}) };
     },
+    async unavailable(player, tokenIds) {
+      if (!rpcUrl || !prizesAddress) throw new Error('Reward inventory RPC and prize custody must be configured.');
+      provider ||= new JsonRpcProvider(rpcUrl);
+      if (Number((await provider.getNetwork()).chainId) !== chainId) throw new Error('Reward inventory RPC is on the wrong chain.');
+      const nft = new Contract(getAddress(nftAddress), ['function balanceOf(address,uint256) view returns(uint256)'], provider);
+      const prizes = new Contract(getAddress(prizesAddress), ['function claimedToken(address,address,uint256) view returns(bool)'], provider);
+      const legacy = legacyPrizesAddress && new Contract(getAddress(legacyPrizesAddress), ['function claimedToken(address,uint256) view returns(bool)'], provider);
+      const states = await Promise.all(tokenIds.map(tokenId => Promise.all([
+        nft.balanceOf(prizesAddress, tokenId),
+        prizes.claimedToken(player, nftAddress, tokenId),
+        legacy ? legacy.claimedToken(player, tokenId) : false
+      ])));
+      return tokenIds.filter((tokenId, index) => states[index][0] === 0n || states[index][1] || states[index][2]);
+    },
     close() { provider?.destroy(); }
   };
 }
