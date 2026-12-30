@@ -32,6 +32,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Import shared contributor registrations
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/syncSharedContributors.js
       - name: Accrue merged PR bounty (never checkout PR code)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
