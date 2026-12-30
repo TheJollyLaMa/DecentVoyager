@@ -64,6 +64,19 @@
         "USDC": "0"
       },
       "issuesClosed": []
+    },
+    {
+      "github": "bertux",
+      "displayName": "Bertux",
+      "role": "contributor",
+      "walletAddress": "0x476E2651BF97dE8a26e4A05a9c8e00A6EFa1390c",
+      "totalEarnedByCurrency": {},
+      "pendingBalanceByCurrency": {},
+      "issuesClosed": [],
+      "registeredAt": "2026-12-30T01:16:06.147Z",
+      "sharedFrom": "TheJollyLaMa/DecentBusking",
+      "notes": "Shared registration imported from TheJollyLaMa/DecentBusking.",
+      "whitelisted": true
     }
   ]
 }
