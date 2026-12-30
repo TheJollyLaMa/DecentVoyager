@@ -12,19 +12,22 @@ function createRewardRotation({ choose = randomInt, now = () => Date.now(), rewa
     }
     return result;
   }
-  function next(address, difficulty, recent = []) {
+  function next(address, difficulty, recent = [], unavailable = []) {
     if (!['pilot', 'ace'].includes(difficulty)) throw new Error('Reward rotation requires Pilot or Ace difficulty.');
     const key = address.toLowerCase();
     const available = [0, 1].map(slot => affordablePrizesForSlot(difficulty, slot, rewardPools)
       .map(prize => prize.tokenId));
     const sharedCandidates = available[0].length === available[1].length &&
       available[0].every(token => available[1].includes(token));
+    const blocked = new Set(unavailable);
     for (const [wallet, state] of wallets) if (now() - state.at > 24 * 60 * 60 * 1000) wallets.delete(wallet);
     if (!wallets.has(key) && wallets.size >= 10000) wallets.delete(wallets.keys().next().value);
     const state = wallets.get(key) || { bags: [[], []], last: [] };
     const tokens = [];
     for (let slot = 0; slot < available.length; slot++) {
-      const pool = available[slot];
+      // Prefer tokens this wallet can still collect; if none remain, keep the flight valid with the full slot.
+      const collectible = available[slot].filter(token => !blocked.has(token));
+      const pool = collectible.some(token => !tokens.includes(token)) ? collectible : available[slot];
       const bagSlot = sharedCandidates ? 0 : slot;
       const poolIds = new Set(pool);
       const bag = state.bags[bagSlot].filter(token => poolIds.has(token));

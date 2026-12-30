@@ -208,3 +208,43 @@ test('a new affordable project captures at level 9 and replays to a funded vouch
   assert.match(denied.body.error, /unsupported Supporter/);
   assert.equal(queued.length, 1);
 });
+
+test('rotation skips Supporters the wallet already claimed or custody cannot pay, falling back only when none remain', () => {
+  const rng = createRng(9);
+  const rotation = createRewardRotation({ choose: limit => Math.floor(rng() * limit) });
+  for (let index = 0; index < 200; index++) {
+    const plan = rotation.next('collector', 'pilot', [], [77, 78, 79]);
+    validateRewardPlan(plan);
+    assert.ok(plan.tokens.every(token => ![77, 78, 79].includes(token)), `offered ${plan.tokens}`);
+  }
+  const lastOne = rotation.next('collector', 'ace', [], [70, 71, 77, 78, 79, 80]);
+  assert.equal(lastOne.tokens[0], 81, 'the only collectible level 9-10 token is offered first');
+  validateRewardPlan(lastOne);
+  const everything = rotation.next('complete', 'pilot', [], [70, 71, 77, 78, 79, 80, 81]);
+  validateRewardPlan(everything);
+});
+
+test('tickets avoid on-chain claimed Supporters and still issue when Base cannot be read', async t => {
+  let unavailable = async () => [70, 71, 77, 78, 79];
+  const service = createService({
+    env: { TICKET_SECRET: 'test-secret-with-at-least-thirty-two-bytes!' }, pilotRegistry: { isPilot: async () => true },
+    rewardInventory: { read: async () => ({ stock: 10, claimed: false }), unavailable: (...args) => unavailable(...args) }
+  });
+  await new Promise(resolve => service.server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => service.server.close(resolve)));
+  const address = Wallet.createRandom().address;
+  const issue = async () => {
+    const response = await fetch(`http://127.0.0.1:${service.server.address().port}/tickets`, { method: 'POST',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address, difficulty: 'pilot' }) });
+    assert.equal(response.status, 201);
+    return (await response.json()).ticket.rewardPlan;
+  };
+  for (let index = 0; index < 6; index++) {
+    const plan = await issue();
+    assert.ok([80, 81].includes(plan.tokens[0]), `level 9-10 offered ${plan.tokens[0]}`);
+    if (plan.tokens[0] === 81) assert.equal(plan.tokens[1], 80, 'the only collectible level 17-19 token is offered');
+  }
+  t.mock.method(console, 'warn', () => {});
+  unavailable = async () => { throw new Error('rpc down'); };
+  validateRewardPlan(await issue());
+});

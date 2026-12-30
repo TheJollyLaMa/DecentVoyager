@@ -196,7 +196,9 @@ function createService(options = {}) {
         if (body.difficulty !== undefined && !['cadet', 'pilot', 'ace'].includes(body.difficulty)) throw new Error('Flight difficulty is invalid.');
         if (body.recentOffers !== undefined && (!Array.isArray(body.recentOffers) || body.recentOffers.length > 2 ||
             !body.recentOffers.every(Number.isSafeInteger))) throw new Error('Recent reward offers are invalid.');
-        const plan = body.difficulty && body.difficulty !== 'cadet' ? rewardRotation.next(address, body.difficulty, body.recentOffers || []) : null;
+        const plan = body.difficulty && body.difficulty !== 'cadet'
+          ? rewardRotation.next(address, body.difficulty, body.recentOffers || [], await uncollectableRewards(address, body.difficulty))
+          : null;
         return response(res, 201, ticketService.issue(address, plan));
       }
       if (req.method === 'POST' && ['/runs', '/captures'].includes(url.pathname)) {
@@ -260,6 +262,22 @@ function createService(options = {}) {
       return response(res, status, { error: error.message });
     }
   });
+
+  async function uncollectableRewards(address, difficulty) {
+    if (typeof rewardInventory.unavailable !== 'function') return [];
+    const tokenIds = [...new Set([0, 1].flatMap(slot => prizeDefinitions.affordablePrizesForSlot(difficulty, slot).map(prize => prize.tokenId)))];
+    let timer;
+    const check = () => rewardInventory.unavailable(address, tokenIds);
+    try {
+      return await Promise.race([
+        check().catch(check),
+        new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error('Base read timed out')), 4000); })
+      ]);
+    } catch (error) {
+      console.warn(`Reward availability check skipped for ticket: ${error.message}`);
+      return [];
+    } finally { clearTimeout(timer); }
+  }
 
   async function processRun({ run, address, signature, verifiedTicket, checkpoint = false }) {
     const verified = await verifyRun({ run, address, signature, isPilot: (player) => pilotRegistry.isPilot(player), replay: options.replay });

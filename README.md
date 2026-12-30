@@ -75,7 +75,9 @@ no overlap with the previous issued pair, and broad exposure before recycling.
 The browser remembers the last two actually offered projects (wallet-scoped)
 and sends them with the next ticket request to preserve variety across referee
 restarts. Prefetched/unused tickets can consume bag entries; this is not a global
-or permanent no-repeat guarantee. Selection is fixed in the ticket MAC and replay,
+or permanent no-repeat guarantee. The referee also skips projects the wallet has
+already collected (one per wallet on Base) or that are out of stock, falling back
+to the full list only when nothing collectible remains. Selection is fixed in the ticket MAC and replay,
 not chosen at redemption or rerolled by refreshing the capture presentation.
 
 The first encounter is in **level 9 or 10** with **four guards, 9 total HP** and
